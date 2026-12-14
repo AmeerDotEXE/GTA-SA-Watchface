@@ -10,7 +10,10 @@
       "@rebble/clay": "^1.0.8"
   },
   "pebble": {
-    "capabilities": [ "configurable" ],
+    "capabilities": [
+		"configurable",
+		"health"
+	],
     "displayName": "GTA SA",
     "uuid": "4c51f4b3-658e-478a-b37b-b1de4fe42a03",
     "sdkVersion": "3",

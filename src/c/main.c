@@ -152,7 +152,7 @@ static void default_settings() {
 	settings.hasArmour = false;
 	settings.hasBreath = true;
 	settings.isZoomed = false;
-	settings.weekStartOffset = 6;
+	settings.weekStartOffset = 1;
     settings.vibrateInterval = 0;
 }
 
@@ -239,6 +239,26 @@ static void update_per_hour() {
 	layer_mark_dirty(star_canvas_layer); //manual update
 }
 
+static bool should_vibrate_now() {
+  if (quiet_time_is_active()) {
+    return false;
+  }
+
+  HealthActivityMask current = health_service_peek_current_activities();
+  if (current & (HealthActivitySleep | HealthActivityRestfulSleep)) {
+    return false;
+  }
+
+  time_t now = time(NULL);
+  // Require at least a tiny bit of step activity in the last 5 minutes
+  HealthValue recent_steps = health_service_sum(HealthMetricSleepSeconds, now - 300, now);
+  if (recent_steps > 0) {
+    return false;
+  }
+
+  return true;
+}
+
 static void update_vibes() {
     if (settings.vibrateInterval == 0) return;
 	time_t now = time(NULL);
@@ -246,6 +266,10 @@ static void update_vibes() {
     int minutes = tm_now->tm_min;
     
     if ((minutes % settings.vibrateInterval) != 0) {
+        return;
+    }
+    
+    if (should_vibrate_now()) {
         return;
     }
     
@@ -292,7 +316,7 @@ static void star_1_update_proc(Layer *layer, GContext *ctx) {
 
 		// Fill the path:
 		GColor fillColor = GColorDarkGray;
-		if (starNum <= weekStars || (weekStars >= maxStars && maxStars > 5)) fillColor = GColorYellow;
+		if (starNum <= weekStars) fillColor = GColorYellow;
 
 		graphics_context_set_fill_color(ctx, fillColor);
 		gpath_draw_filled(ctx, star_path);
@@ -313,7 +337,7 @@ static void stars_update_proc(Layer *layer, GContext *ctx) {
 	time_t temp = time(NULL);
 	struct tm *tick_time = localtime(&temp);
 	const int weekDay = tick_time->tm_wday;
-	const int weekStars = (weekDay + settings.weekStartOffset) % 7;
+	const int weekStars = (weekDay - settings.weekStartOffset + 7) % 7;
 
 	for (int i = 0; i < maxStars; i++) {
 		int starNum = (maxStars - 1) - i;
@@ -322,7 +346,7 @@ static void stars_update_proc(Layer *layer, GContext *ctx) {
 
 		// Fill the path:
 		GColor fillColor = GColorDarkGray;
-		if (starNum <= weekStars || (weekStars >= maxStars && maxStars > 5)) fillColor = GColorYellow;
+		if (starNum <= weekStars) fillColor = GColorYellow;
 
 		graphics_context_set_fill_color(ctx, fillColor);
 		gpath_draw_filled(ctx, star_path);

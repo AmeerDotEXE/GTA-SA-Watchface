@@ -20,20 +20,21 @@ module.exports = [
         {
           "type": "select",
           "messageKey": "WeekStart",
-          "defaultValue": "0",
+          "defaultValue": "1",
+          "serializeValueAs": "integer",
           "label": "First day in week",
           "options": [
             { 
               "label": "Saterday",
-              "value": "2" 
+              "value": "6" 
             },
             { 
               "label": "Sunday",
-              "value": "1" 
+              "value": "0" 
             },
             { 
               "label": "Monday",
-              "value": "0" 
+              "value": "1" 
             }
           ]
         }
@@ -56,7 +57,7 @@ module.exports = [
         {
           "type": "toggle",
           "messageKey": "HasBreath",
-          "defaultValue": false,
+          "defaultValue": true,
           "label": "Show Breath",
           "description": "Shows steps progress. (Goal: 10k steps)"
         },
@@ -64,6 +65,7 @@ module.exports = [
           "type": "select",
           "messageKey": "VibrateInterval",
           "defaultValue": "0",
+          "serializeValueAs": "integer",
           "label": "Vibrate Interval",
           "options": [
             { 
